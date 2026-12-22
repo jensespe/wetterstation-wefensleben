@@ -178,6 +178,26 @@ footer {
   <div class="card chart">
     <canvas id="pressureChart"></canvas>
   </div>
+
+  <h2 class="section-title">Luftfeuchtigkeitsverlauf</h2>
+<div class="card chart">
+  <canvas id="humidityChart"></canvas>
+</div>
+
+<h2 class="section-title">Helligkeitsverlauf</h2>
+<div class="card chart">
+  <canvas id="lightChart"></canvas>
+</div>
+
+<h2 class="section-title">Feinstaub PM2.5 Verlauf</h2>
+<div class="card chart">
+  <canvas id="pm25Chart"></canvas>
+</div>
+
+<h2 class="section-title">Feinstaub PM10 Verlauf</h2>
+<div class="card chart">
+  <canvas id="pm10Chart"></canvas>
+</div>
 </main>
 
 <footer>
@@ -232,6 +252,22 @@ const tempChart = makeChart(
 
 const pressureChart = makeChart(
   "pressureChart", "Luftdruck", "#45b9e8", "hPa"
+);
+
+const humidityChart = makeChart(
+  "humidityChart", "Luftfeuchtigkeit", "#45d6a5", "%"
+);
+
+const lightChart = makeChart(
+  "lightChart", "Helligkeit", "#f5d76e", "%"
+);
+
+const pm25Chart = makeChart(
+  "pm25Chart", "PM2.5", "#c18aff", "µg/m³"
+);
+
+const pm10Chart = makeChart(
+  "pm10Chart", "PM10", "#ff8b8b", "µg/m³"
 );
 
 async function getJSON(url) {
@@ -310,6 +346,26 @@ async function loadWeather() {
     pressureChart.data.datasets[0].data =
       history.map(item => item.pressure);
 
+    humidityChart.data.labels = labels;
+    humidityChart.data.datasets[0].data =
+     history.map(item => item.humidity);
+
+    lightChart.data.labels = labels;
+    lightChart.data.datasets[0].data =
+     history.map(item => item.light);
+
+    pm25Chart.data.labels = labels;
+    pm25Chart.data.datasets[0].data =
+     history.map(item => item.pm25);
+
+    pm10Chart.data.labels = labels;
+    pm10Chart.data.datasets[0].data =
+     history.map(item => item.pm10);
+
+    humidityChart.update();
+    lightChart.update();
+    pm25Chart.update();
+    pm10Chart.update();
     tempChart.update();
     pressureChart.update();
 
