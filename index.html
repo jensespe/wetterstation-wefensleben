@@ -185,99 +185,144 @@ footer {
   <br><span id="updated">Noch keine Daten empfangen</span>
 </footer>
 
+
 <script>
+const API = "https://wetterstation-wefensleben.jens-espe.workers.dev";
+
 const directions = ["N","NO","O","SO","S","SW","W","NW"];
 
 function makeChart(id, label, color, unit) {
   return new Chart(document.getElementById(id), {
-    type:"line",
-    data:{
-      labels:[],
-      datasets:[{
-        label:label,
-        data:[],
-        borderColor:color,
-        backgroundColor:color+"22",
-        fill:true,
-        tension:0.3
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: label,
+        data: [],
+        borderColor: color,
+        backgroundColor: color + "22",
+        fill: true,
+        tension: 0.3
       }]
     },
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{legend:{labels:{color:"#edf3f8"}}},
-      scales:{
-        x:{ticks:{color:"#a9bdcc"}},
-        y:{ticks:{color:"#a9bdcc"},
-           title:{display:true,text:unit,color:"#a9bdcc"}}
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#edf3f8" } }
+      },
+      scales: {
+        x: { ticks: { color: "#a9bdcc" } },
+        y: {
+          ticks: { color: "#a9bdcc" },
+          title: {
+            display: true,
+            text: unit,
+            color: "#a9bdcc"
+          }
+        }
       }
     }
   });
 }
 
 const tempChart = makeChart(
-  "temperatureChart","Temperatur","#f5a45d","°C"
+  "temperatureChart", "Temperatur", "#f5a45d", "°C"
 );
+
 const pressureChart = makeChart(
-  "pressureChart","Luftdruck","#45b9e8","hPa"
+  "pressureChart", "Luftdruck", "#45b9e8", "hPa"
 );
+
+async function getJSON(url) {
+  const response = await fetch(url + "?t=" + Date.now(), {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("HTTP Fehler: " + response.status);
+  }
+
+  return await response.json();
+}
+
+function show(id, value, decimals = 1) {
+  document.getElementById(id).innerText =
+    value == null ? "--" : Number(value).toFixed(decimals);
+}
 
 async function loadWeather() {
   try {
-    const response = await fetch("data.json?t="+Date.now());
-    if (!response.ok) throw new Error("Keine Daten verfügbar");
-    const d = await response.json();
+    // Aktuelle Messwerte laden
+    const d = await getJSON(API + "/api/latest");
 
-    function show(id, value, decimals=1) {
-      document.getElementById(id).innerText =
-        value == null ? "--" : Number(value).toFixed(decimals);
+    show("temperature", d.temperature);
+    show("humidity", d.humidity, 0);
+    show("pressure", d.pressure);
+    show("light", d.light, 0);
+    show("windSpeed", d.windSpeed);
+    show("rain", d.rain);
+    show("pm25", d.pm25);
+    show("pm10", d.pm10);
+
+    // Windrichtung anzeigen
+    const windText = d.windDirectionText ||
+      directions[Number(d.windDirection) - 1] || "--";
+
+    document.getElementById("windDirection").innerText = windText;
+
+    const index = directions.indexOf(windText);
+
+    if (index >= 0) {
+      document.getElementById("windArrow").style.transform =
+        `rotate(${index * 45}deg)`;
     }
 
-    show("temperature",d.temperature);
-    show("humidity",d.humidity,0);
-    show("pressure",d.pressure,1);
-    show("light",d.light,0);
-    show("windSpeed",d.wind_speed,1);
-    show("rain",d.rain_24h,1);
-    show("pm25",d.pm25,1);
-    show("pm10",d.pm10,1);
+    // Messwertverlauf laden
+    const history = await getJSON(API + "/api/history");
 
-    if (d.wind_direction) {
-      const index = directions.indexOf(d.wind_direction);
-      document.getElementById("windDirection").innerText =
-        d.wind_direction;
-      if (index >= 0) {
-        document.getElementById("windArrow").style.transform =
-          `rotate(${index*45}deg)`;
-      }
+    if (!Array.isArray(history)) {
+      throw new Error("Ungültiges Verlaufsformat");
     }
 
-    if (d.history) {
-      tempChart.data.labels = d.history.labels || [];
-      tempChart.data.datasets[0].data =
-        d.history.temperature || [];
-      tempChart.update();
+    const labels = history.map(item =>
+      new Date(item.timestamp).toLocaleTimeString("de-DE", {
+        hour: "2-digit",
+        minute: "2-digit"
+      })
+    );
 
-      pressureChart.data.labels = d.history.labels || [];
-      pressureChart.data.datasets[0].data =
-        d.history.pressure || [];
-      pressureChart.update();
-    }
+    tempChart.data.labels = labels;
+    tempChart.data.datasets[0].data =
+      history.map(item => item.temperature);
 
+    pressureChart.data.labels = labels;
+    pressureChart.data.datasets[0].data =
+      history.map(item => item.pressure);
+
+    tempChart.update();
+    pressureChart.update();
+
+    // Status und Aktualisierung
     document.getElementById("status").innerText =
       "● Wetterdaten erfolgreich geladen";
+
     document.getElementById("updated").innerText =
       "Letzte Aktualisierung: " +
-      new Date(d.updated_at).toLocaleString("de-DE");
+      new Date(d.timestamp).toLocaleString("de-DE");
 
-  } catch(error) {
+  } catch (error) {
+    console.error("Wetterdaten:", error);
+
     document.getElementById("status").innerText =
-      "Warte auf die erste Datenübertragung von TTN ...";
+      "⚠ Fehler beim Laden der Wetterdaten";
   }
 }
 
+// Start und automatische Aktualisierung
 loadWeather();
-setInterval(loadWeather,60000);
+setInterval(loadWeather, 60000);
 </script>
+
 </body>
 </html>
