@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -141,13 +142,24 @@ main {
   min-width:0;
 }
 
-.section-title {
-  margin:15px 0 10px;
-  font-size:17px;
+.chart {
+  height:240px;
+  display:flex;
+  flex-direction:column;
 }
 
-.chart {
-  height:220px;
+.chart h3 {
+  margin:0 0 12px;
+  color:#b7cbd9;
+  font-size:15px;
+  flex-shrink:0;
+}
+
+.chart-canvas {
+  position:relative;
+  flex:1;
+  min-height:0;
+  width:100%;
 }
 
 /* Fußzeile */
@@ -212,7 +224,7 @@ footer {
   }
 
   .chart {
-    height:190px;
+    height:210px;
   }
 }
 
@@ -293,7 +305,7 @@ footer {
     <div class="value" id="pm10">-- <span class="unit">µg/m³</span></div>
   </div>
 
-  <!-- Windrose rechts -->
+  <!-- Windrose -->
 
   <div class="card wind-card">
     <h3>Windrichtung</h3>
@@ -318,44 +330,56 @@ footer {
 <div class="charts-grid">
 
   <div class="chart-panel">
-    <h2 class="section-title">Temperatur</h2>
     <div class="card chart">
-      <canvas id="temperatureChart"></canvas>
+      <h3>Temperatur</h3>
+      <div class="chart-canvas">
+        <canvas id="temperatureChart"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="chart-panel">
-    <h2 class="section-title">Luftdruck</h2>
     <div class="card chart">
-      <canvas id="pressureChart"></canvas>
+      <h3>Luftdruck</h3>
+      <div class="chart-canvas">
+        <canvas id="pressureChart"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="chart-panel">
-    <h2 class="section-title">Luftfeuchtigkeit</h2>
     <div class="card chart">
-      <canvas id="humidityChart"></canvas>
+      <h3>Luftfeuchtigkeit</h3>
+      <div class="chart-canvas">
+        <canvas id="humidityChart"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="chart-panel">
-    <h2 class="section-title">Helligkeit</h2>
     <div class="card chart">
-      <canvas id="lightChart"></canvas>
+      <h3>Helligkeit</h3>
+      <div class="chart-canvas">
+        <canvas id="lightChart"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="chart-panel">
-    <h2 class="section-title">Feinstaub PM2.5</h2>
     <div class="card chart">
-      <canvas id="pm25Chart"></canvas>
+      <h3>Feinstaub PM2.5</h3>
+      <div class="chart-canvas">
+        <canvas id="pm25Chart"></canvas>
+      </div>
     </div>
   </div>
 
   <div class="chart-panel">
-    <h2 class="section-title">Feinstaub PM10</h2>
     <div class="card chart">
-      <canvas id="pm10Chart"></canvas>
+      <h3>Feinstaub PM10</h3>
+      <div class="chart-canvas">
+        <canvas id="pm10Chart"></canvas>
+      </div>
     </div>
   </div>
 
@@ -400,7 +424,7 @@ function makeChart(id, label, color, unit) {
 
       plugins:{
         legend:{
-          labels:{color:"#edf3f8"}
+          display:false
         }
       },
 
@@ -511,7 +535,6 @@ async function loadWeather() {
     const index = directions.indexOf(windText);
 
     if (index >= 0) {
-
       document.getElementById("windArrow").style.transform =
         `rotate(${index*45}deg)`;
     }
@@ -606,3 +629,4 @@ setInterval(loadWeather,60000);
 
 </body>
 </html>
+```
