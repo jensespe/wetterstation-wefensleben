@@ -247,8 +247,18 @@ async function getJSON(url) {
 }
 
 function show(id, value, decimals = 1) {
-  document.getElementById(id).innerText =
+  const el = document.getElementById(id);
+
+  const unit = el.querySelector(".unit");
+
+  const formatted =
     value == null ? "--" : Number(value).toFixed(decimals);
+
+  if (unit) {
+    el.firstChild.textContent = formatted + " ";
+  } else {
+    el.textContent = formatted;
+  }
 }
 
 async function loadWeather() {
