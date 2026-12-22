@@ -1,33 +1,61 @@
+```html
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wetterstation Wefensleben</title>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <style>
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   font-family:Arial,sans-serif;
   background:#101923;
   color:#edf3f8;
 }
+
 header {
   background:#1b2c3d;
-  padding:28px 20px;
+  padding:25px 20px;
   text-align:center;
   border-bottom:3px solid #3999c9;
 }
-header h1 { margin:0 0 8px; font-size:30px; }
-header p { color:#b8cbd9; margin:0; }
-main { max-width:1100px; margin:auto; padding:20px; }
-.status { color:#9fb5c5; font-size:13px; margin-bottom:18px; }
+
+header h1 {
+  margin:0 0 8px;
+  font-size:30px;
+}
+
+header p {
+  color:#b8cbd9;
+  margin:0;
+}
+
+main {
+  max-width:1500px;
+  width:96%;
+  margin:auto;
+  padding:20px;
+}
+
+.status {
+  color:#9fb5c5;
+  font-size:13px;
+  margin-bottom:18px;
+}
+
+/* Messwertkarten */
+
 .grid {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:15px;
 }
+
 .card {
   background:#1b2a39;
   border:1px solid #304457;
@@ -35,21 +63,42 @@ main { max-width:1100px; margin:auto; padding:20px; }
   padding:20px;
   min-width:0;
 }
-.card h3 { margin:0 0 15px; color:#b7cbd9; font-size:15px; }
-.value { font-size:30px; font-weight:bold; }
-.unit { font-size:16px; color:#a9bdcc; }
-.icon { font-size:25px; margin-bottom:10px; }
-.section-title {
-  margin:30px 0 15px;
-  font-size:20px;
+
+.card h3 {
+  margin:0 0 15px;
+  color:#b7cbd9;
+  font-size:15px;
 }
-.chart { height:260px; }
+
+.value {
+  font-size:30px;
+  font-weight:bold;
+}
+
+.unit {
+  font-size:16px;
+  color:#a9bdcc;
+}
+
+.icon {
+  font-size:25px;
+  margin-bottom:10px;
+}
+
+/* Windrose */
+
+.wind-card {
+  grid-column:5;
+  grid-row:1 / span 2;
+}
+
 .wind {
   display:flex;
   align-items:center;
   justify-content:center;
   min-height:200px;
 }
+
 .compass {
   width:170px;
   height:170px;
@@ -61,38 +110,125 @@ main { max-width:1100px; margin:auto; padding:20px; }
   justify-content:center;
   background:#172635;
 }
+
 .direction {
   position:absolute;
   font-weight:bold;
   color:#c8d8e5;
   font-size:13px;
 }
+
 .n { top:7px; }
 .s { bottom:7px; }
 .e { right:9px; }
 .w { left:9px; }
+
 .arrow {
   font-size:65px;
   color:#45b9e8;
   transform:rotate(0deg);
 }
+
+/* Diagramme */
+
+.charts-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  margin-top:25px;
+}
+
+.chart-panel {
+  min-width:0;
+}
+
+.section-title {
+  margin:15px 0 10px;
+  font-size:17px;
+}
+
+.chart {
+  height:220px;
+}
+
+/* Fußzeile */
+
 footer {
   text-align:center;
   padding:25px;
   color:#8da5b7;
   font-size:13px;
 }
+
+/* Tablet */
+
+@media(max-width:1100px) {
+  .grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .wind-card {
+    grid-column:3 / span 2;
+    grid-row:3;
+  }
+
+  .charts-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+/* Smartphone */
+
 @media(max-width:700px) {
-  .grid { grid-template-columns:repeat(2,1fr); gap:10px; }
-  .card { padding:14px; }
-  .value { font-size:24px; }
-  header h1 { font-size:24px; }
+  main {
+    width:100%;
+    padding:12px;
+  }
+
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .wind-card {
+    grid-column:1 / -1;
+    grid-row:auto;
+  }
+
+  .charts-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .card {
+    padding:14px;
+  }
+
+  .value {
+    font-size:24px;
+  }
+
+  header h1 {
+    font-size:24px;
+  }
+
+  .chart {
+    height:190px;
+  }
 }
+
+/* Kleine Smartphones */
+
 @media(max-width:390px) {
-  .grid { grid-template-columns:1fr; }
+  .grid,
+  .charts-grid {
+    grid-template-columns:1fr;
+  }
 }
+
 </style>
 </head>
+
 <body>
 
 <header>
@@ -101,144 +237,185 @@ footer {
 </header>
 
 <main>
-  <div class="status" id="status">
-    Warte auf Verbindung zu TTN ...
+
+<div class="status" id="status">
+  Warte auf Verbindung zu TTN ...
+</div>
+
+<!-- Aktuelle Messwerte -->
+
+<div class="grid">
+
+  <div class="card">
+    <div class="icon">🌡️</div>
+    <h3>Außentemperatur</h3>
+    <div class="value" id="temperature">-- <span class="unit">°C</span></div>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <div class="icon">🌡️</div>
-      <h3>Außentemperatur</h3>
-      <div class="value" id="temperature">-- <span class="unit">°C</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">💧</div>
+    <h3>Luftfeuchtigkeit</h3>
+    <div class="value" id="humidity">-- <span class="unit">%</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">💧</div>
-      <h3>Luftfeuchtigkeit</h3>
-      <div class="value" id="humidity">-- <span class="unit">%</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">🌡</div>
+    <h3>Luftdruck</h3>
+    <div class="value" id="pressure">-- <span class="unit">hPa</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">🌡</div>
-      <h3>Luftdruck</h3>
-      <div class="value" id="pressure">-- <span class="unit">hPa</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">☀️</div>
+    <h3>Helligkeit</h3>
+    <div class="value" id="light">-- <span class="unit">%</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">☀️</div>
-      <h3>Helligkeit</h3>
-      <div class="value" id="light">-- <span class="unit">%</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">🌬</div>
+    <h3>Windgeschwindigkeit</h3>
+    <div class="value" id="windSpeed">-- <span class="unit">m/s</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">🌬</div>
-      <h3>Windgeschwindigkeit</h3>
-      <div class="value" id="windSpeed">-- <span class="unit">m/s</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">🌧</div>
+    <h3>Regen (24 Stunden)</h3>
+    <div class="value" id="rain">-- <span class="unit">mm</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">🌧</div>
-      <h3>Regen (24 Stunden)</h3>
-      <div class="value" id="rain">-- <span class="unit">mm</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">🌫</div>
+    <h3>Feinstaub PM2.5</h3>
+    <div class="value" id="pm25">-- <span class="unit">µg/m³</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">🌫</div>
-      <h3>Feinstaub PM2.5</h3>
-      <div class="value" id="pm25">-- <span class="unit">µg/m³</span></div>
-    </div>
+  <div class="card">
+    <div class="icon">🌫</div>
+    <h3>Feinstaub PM10</h3>
+    <div class="value" id="pm10">-- <span class="unit">µg/m³</span></div>
+  </div>
 
-    <div class="card">
-      <div class="icon">🌫</div>
-      <h3>Feinstaub PM10</h3>
-      <div class="value" id="pm10">-- <span class="unit">µg/m³</span></div>
-    </div>
+  <!-- Windrose rechts -->
 
-    <div class="card">
-      <h3>Windrichtung</h3>
-      <div class="wind">
-        <div class="compass">
-          <span class="direction n">N</span>
-          <span class="direction e">O</span>
-          <span class="direction s">S</span>
-          <span class="direction w">W</span>
-          <span class="arrow" id="windArrow">↑</span>
-        </div>
+  <div class="card wind-card">
+    <h3>Windrichtung</h3>
+
+    <div class="wind">
+      <div class="compass">
+        <span class="direction n">N</span>
+        <span class="direction e">O</span>
+        <span class="direction s">S</span>
+        <span class="direction w">W</span>
+        <span class="arrow" id="windArrow">↑</span>
       </div>
-      <div style="text-align:center" id="windDirection">--</div>
+    </div>
+
+    <div style="text-align:center" id="windDirection">--</div>
+  </div>
+
+</div>
+
+<!-- Verlaufsdiagramme -->
+
+<div class="charts-grid">
+
+  <div class="chart-panel">
+    <h2 class="section-title">Temperatur</h2>
+    <div class="card chart">
+      <canvas id="temperatureChart"></canvas>
     </div>
   </div>
 
-  <h2 class="section-title">Temperaturverlauf</h2>
-  <div class="card chart">
-    <canvas id="temperatureChart"></canvas>
+  <div class="chart-panel">
+    <h2 class="section-title">Luftdruck</h2>
+    <div class="card chart">
+      <canvas id="pressureChart"></canvas>
+    </div>
   </div>
 
-  <h2 class="section-title">Luftdruckverlauf</h2>
-  <div class="card chart">
-    <canvas id="pressureChart"></canvas>
+  <div class="chart-panel">
+    <h2 class="section-title">Luftfeuchtigkeit</h2>
+    <div class="card chart">
+      <canvas id="humidityChart"></canvas>
+    </div>
   </div>
 
-  <h2 class="section-title">Luftfeuchtigkeitsverlauf</h2>
-<div class="card chart">
-  <canvas id="humidityChart"></canvas>
+  <div class="chart-panel">
+    <h2 class="section-title">Helligkeit</h2>
+    <div class="card chart">
+      <canvas id="lightChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <h2 class="section-title">Feinstaub PM2.5</h2>
+    <div class="card chart">
+      <canvas id="pm25Chart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <h2 class="section-title">Feinstaub PM10</h2>
+    <div class="card chart">
+      <canvas id="pm10Chart"></canvas>
+    </div>
+  </div>
+
 </div>
 
-<h2 class="section-title">Helligkeitsverlauf</h2>
-<div class="card chart">
-  <canvas id="lightChart"></canvas>
-</div>
-
-<h2 class="section-title">Feinstaub PM2.5 Verlauf</h2>
-<div class="card chart">
-  <canvas id="pm25Chart"></canvas>
-</div>
-
-<h2 class="section-title">Feinstaub PM10 Verlauf</h2>
-<div class="card chart">
-  <canvas id="pm10Chart"></canvas>
-</div>
 </main>
 
 <footer>
   Wetterstation Wefensleben · Datenübertragung über The Things Network
-  <br><span id="updated">Noch keine Daten empfangen</span>
+  <br>
+  <span id="updated">Noch keine Daten empfangen</span>
 </footer>
 
-
 <script>
+
 const API = "https://wetterstation-wefensleben.jens-espe.workers.dev";
 
 const directions = ["N","NO","O","SO","S","SW","W","NW"];
 
+// Diagramme erstellen
+
 function makeChart(id, label, color, unit) {
   return new Chart(document.getElementById(id), {
-    type: "line",
-    data: {
-      labels: [],
-      datasets: [{
-        label: label,
-        data: [],
-        borderColor: color,
-        backgroundColor: color + "22",
-        fill: true,
-        tension: 0.3
+    type:"line",
+
+    data:{
+      labels:[],
+      datasets:[{
+        label:label,
+        data:[],
+        borderColor:color,
+        backgroundColor:color+"22",
+        fill:true,
+        tension:0.3,
+        pointRadius:2
       }]
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: "#edf3f8" } }
+
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+
+      plugins:{
+        legend:{
+          labels:{color:"#edf3f8"}
+        }
       },
-      scales: {
-        x: { ticks: { color: "#a9bdcc" } },
-        y: {
-          ticks: { color: "#a9bdcc" },
-          title: {
-            display: true,
-            text: unit,
-            color: "#a9bdcc"
+
+      scales:{
+        x:{
+          ticks:{color:"#a9bdcc"}
+        },
+
+        y:{
+          ticks:{color:"#a9bdcc"},
+          title:{
+            display:true,
+            text:unit,
+            color:"#a9bdcc"
           }
         }
       }
@@ -246,34 +423,40 @@ function makeChart(id, label, color, unit) {
   });
 }
 
+// Sechs Diagramme
+
 const tempChart = makeChart(
-  "temperatureChart", "Temperatur", "#f5a45d", "°C"
+  "temperatureChart","Temperatur","#f5a45d","°C"
 );
 
 const pressureChart = makeChart(
-  "pressureChart", "Luftdruck", "#45b9e8", "hPa"
+  "pressureChart","Luftdruck","#45b9e8","hPa"
 );
 
 const humidityChart = makeChart(
-  "humidityChart", "Luftfeuchtigkeit", "#45d6a5", "%"
+  "humidityChart","Luftfeuchtigkeit","#45d6a5","%"
 );
 
 const lightChart = makeChart(
-  "lightChart", "Helligkeit", "#f5d76e", "%"
+  "lightChart","Helligkeit","#f5d76e","%"
 );
 
 const pm25Chart = makeChart(
-  "pm25Chart", "PM2.5", "#c18aff", "µg/m³"
+  "pm25Chart","PM2.5","#c18aff","µg/m³"
 );
 
 const pm10Chart = makeChart(
-  "pm10Chart", "PM10", "#ff8b8b", "µg/m³"
+  "pm10Chart","PM10","#ff8b8b","µg/m³"
 );
 
+// Daten abrufen
+
 async function getJSON(url) {
-  const response = await fetch(url + "?t=" + Date.now(), {
-    cache: "no-store"
-  });
+
+  const response = await fetch(
+    url + "?t=" + Date.now(),
+    {cache:"no-store"}
+  );
 
   if (!response.ok) {
     throw new Error("HTTP Fehler: " + response.status);
@@ -282,9 +465,11 @@ async function getJSON(url) {
   return await response.json();
 }
 
-function show(id, value, decimals = 1) {
-  const el = document.getElementById(id);
+// Messwerte anzeigen, Einheiten erhalten
 
+function show(id, value, decimals=1) {
+
+  const el = document.getElementById(id);
   const unit = el.querySelector(".unit");
 
   const formatted =
@@ -297,34 +482,43 @@ function show(id, value, decimals = 1) {
   }
 }
 
+// Wetterdaten laden
+
 async function loadWeather() {
+
   try {
-    // Aktuelle Messwerte laden
+
+    // Aktuelle Werte
+
     const d = await getJSON(API + "/api/latest");
 
-    show("temperature", d.temperature);
-    show("humidity", d.humidity, 0);
-    show("pressure", d.pressure);
-    show("light", d.light, 0);
-    show("windSpeed", d.windSpeed);
-    show("rain", d.rain);
-    show("pm25", d.pm25);
-    show("pm10", d.pm10);
+    show("temperature",d.temperature);
+    show("humidity",d.humidity,0);
+    show("pressure",d.pressure);
+    show("light",d.light,0);
+    show("windSpeed",d.windSpeed);
+    show("rain",d.rain);
+    show("pm25",d.pm25);
+    show("pm10",d.pm10);
 
-    // Windrichtung anzeigen
+    // Windrichtung
+
     const windText = d.windDirectionText ||
-      directions[Number(d.windDirection) - 1] || "--";
+      directions[Number(d.windDirection)-1] || "--";
 
-    document.getElementById("windDirection").innerText = windText;
+    document.getElementById("windDirection").innerText =
+      windText;
 
     const index = directions.indexOf(windText);
 
     if (index >= 0) {
+
       document.getElementById("windArrow").style.transform =
-        `rotate(${index * 45}deg)`;
+        `rotate(${index*45}deg)`;
     }
 
-    // Messwertverlauf laden
+    // Verlauf abrufen
+
     const history = await getJSON(API + "/api/history");
 
     if (!Array.isArray(history)) {
@@ -332,53 +526,71 @@ async function loadWeather() {
     }
 
     const labels = history.map(item =>
-      new Date(item.timestamp).toLocaleTimeString("de-DE", {
-        hour: "2-digit",
-        minute: "2-digit"
+      new Date(item.timestamp).toLocaleTimeString("de-DE",{
+        hour:"2-digit",
+        minute:"2-digit"
       })
     );
+
+    // Temperatur
 
     tempChart.data.labels = labels;
     tempChart.data.datasets[0].data =
       history.map(item => item.temperature);
 
+    // Luftdruck
+
     pressureChart.data.labels = labels;
     pressureChart.data.datasets[0].data =
       history.map(item => item.pressure);
 
+    // Luftfeuchtigkeit
+
     humidityChart.data.labels = labels;
     humidityChart.data.datasets[0].data =
-     history.map(item => item.humidity);
+      history.map(item => item.humidity);
+
+    // Helligkeit
 
     lightChart.data.labels = labels;
     lightChart.data.datasets[0].data =
-     history.map(item => item.light);
+      history.map(item => item.light);
+
+    // Feinstaub PM2.5
 
     pm25Chart.data.labels = labels;
     pm25Chart.data.datasets[0].data =
-     history.map(item => item.pm25);
+      history.map(item => item.pm25);
+
+    // Feinstaub PM10
 
     pm10Chart.data.labels = labels;
     pm10Chart.data.datasets[0].data =
-     history.map(item => item.pm10);
+      history.map(item => item.pm10);
 
+    // Alle Diagramme aktualisieren
+
+    tempChart.update();
+    pressureChart.update();
     humidityChart.update();
     lightChart.update();
     pm25Chart.update();
     pm10Chart.update();
-    tempChart.update();
-    pressureChart.update();
 
-    // Status und Aktualisierung
+    // Status anzeigen
+
     document.getElementById("status").innerText =
       "● Wetterdaten erfolgreich geladen";
 
     document.getElementById("updated").innerText =
       "Letzte Aktualisierung: " +
-      new Date(d.timestamp).toLocaleString("de-DE");
+      new Date(d.timestamp || Date.now()).toLocaleString("de-DE");
 
-  } catch (error) {
-    console.error("Wetterdaten:", error);
+  }
+
+  catch(error) {
+
+    console.error("Wetterdaten:",error);
 
     document.getElementById("status").innerText =
       "⚠ Fehler beim Laden der Wetterdaten";
@@ -386,8 +598,11 @@ async function loadWeather() {
 }
 
 // Start und automatische Aktualisierung
+
 loadWeather();
-setInterval(loadWeather, 60000);
+
+setInterval(loadWeather,60000);
+
 </script>
 
 </body>
