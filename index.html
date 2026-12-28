@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -243,7 +244,6 @@ footer {
 
 <header>
   <h1>🌤 Wetterstation Wefensleben</h1>
-  <!-- Aktuelle Wetterdaten aus Wefensleben -->
   <p>Im Moment handelt es sich noch um Beispieldaten aus meinem Büro.</p>
 </header>
 
@@ -397,7 +397,14 @@ footer {
 
 const API = "https://wetterstation-wefensleben.jens-espe.workers.dev";
 
-const directions = ["N","NO","O","SO","S","SW","W","NW"];
+// 16 Windrichtungen: 0 bis 15
+
+const directions = [
+  "N", "NNO", "NO", "ONO",
+  "O", "OSO", "SO", "SSO",
+  "S", "SSW", "SW", "WSW",
+  "W", "WNW", "NW", "NNW"
+];
 
 // Diagramme erstellen
 
@@ -524,19 +531,27 @@ async function loadWeather() {
     show("pm25",d.pm25);
     show("pm10",d.pm10);
 
-    // Windrichtung
+    // Windrichtung: Werte 0 bis 15
 
-    const windText = d.windDirectionText ||
-      directions[Number(d.windDirection)-1] || "--";
+    const index = Number(d.windDirection);
+
+    const validDirection =
+      Number.isInteger(index) &&
+      index >= 0 &&
+      index <= 15;
+
+    const windText = validDirection
+      ? directions[index]
+      : "--";
 
     document.getElementById("windDirection").innerText =
       windText;
 
-    const index = directions.indexOf(windText);
+    // Kompasszeiger: 22,5 Grad je Richtung
 
-    if (index >= 0) {
+    if (validDirection) {
       document.getElementById("windArrow").style.transform =
-        `rotate(${index*45}deg)`;
+        `rotate(${index * 22.5}deg)`;
     }
 
     // Verlauf abrufen
@@ -629,4 +644,3 @@ setInterval(loadWeather,60000);
 
 </body>
 </html>
-
