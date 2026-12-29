@@ -22,13 +22,20 @@ main{max-width:1500px;width:96%;margin:auto;padding:20px}
 .icon{font-size:25px;margin-bottom:10px}
 
 .wind-card{grid-column:5;grid-row:1 / span 2}
-.wind{display:flex;align-items:center;justify-content:center;min-height:200px}
+.wind{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:200px;
+}
 
-/* Verbesserte Windrose – unveränderte Größe */
+/* Verbesserte Windrose */
 .compass{
   width:170px;
   height:170px;
   position:relative;
+  margin:auto;
+  flex-shrink:0;
   border:2px solid #7895aa;
   border-radius:50%;
   display:flex;
@@ -95,27 +102,11 @@ main{max-width:1500px;width:96%;margin:auto;padding:20px}
 .e{right:9px}
 .w{left:9px}
 
-.ne {
-  top:25px;
-  right:25px;
-}
+.ne{top:25px;right:25px}
+.se{bottom:25px;right:25px}
+.sw{bottom:25px;left:25px}
+.nw{top:25px;left:25px}
 
-.se {
-  bottom:25px;
-  right:25px;
-}
-
-.sw {
-  bottom:25px;
-  left:25px;
-}
-
-.nw {
-  top:25px;
-  left:25px;
-}
-
-  
 .arrow{
   position:relative;
   z-index:2;
@@ -219,20 +210,24 @@ footer{text-align:center;padding:25px;color:#8da5b7;font-size:13px}
     <div class="value" id="pm10">-- <span class="unit">µg/m³</span></div>
   </div>
 
+  <!-- Windrose: alles bleibt innerhalb derselben Karte -->
   <div class="card wind-card">
     <h3>Windrichtung</h3>
-    <div class="compass">
-      <span class="direction n">N</span>
-      <span class="direction ne">NO</span>
-      <span class="direction e">O</span>
-      <span class="direction se">SO</span>
-      <span class="direction s">S</span>
-      <span class="direction sw">SW</span>
-      <span class="direction w">W</span>
-      <span class="direction nw">NW</span>
-      <span class="arrow" id="windArrow">↑</span>
-     </div>
+
+    <div class="wind">
+      <div class="compass">
+        <span class="direction n">N</span>
+        <span class="direction ne">NO</span>
+        <span class="direction e">O</span>
+        <span class="direction se">SO</span>
+        <span class="direction s">S</span>
+        <span class="direction sw">SW</span>
+        <span class="direction w">W</span>
+        <span class="direction nw">NW</span>
+        <span class="arrow" id="windArrow">↑</span>
+      </div>
     </div>
+
     <div style="text-align:center" id="windDirection">--</div>
   </div>
 </div>
@@ -290,7 +285,10 @@ Wetterstation Wefensleben · Datenübertragung über The Things Network
 <script>
 const API="https://wetterstation-wefensleben.jens-espe.workers.dev";
 
-const directions=["N","NNO","NO","ONO","O","OSO","SO","SSO","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const directions=[
+  "N","NNO","NO","ONO","O","OSO","SO","SSO",
+  "S","SSW","SW","WSW","W","WNW","NW","NNW"
+];
 
 function makeChart(id,label,color,unit){
   return new Chart(document.getElementById(id),{
@@ -315,7 +313,9 @@ function makeChart(id,label,color,unit){
         tooltip:{
           callbacks:{
             title(items){
-              return items.length ? new Date(items[0].parsed.x).toLocaleString("de-DE") : "";
+              return items.length
+                ? new Date(items[0].parsed.x).toLocaleString("de-DE")
+                : "";
             }
           }
         }
@@ -329,7 +329,9 @@ function makeChart(id,label,color,unit){
             color:"#a9bdcc",
             maxTicksLimit:6,
             callback(value){
-              return new Date(Number(value)).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+              return new Date(Number(value)).toLocaleTimeString(
+                "de-DE",{hour:"2-digit",minute:"2-digit"}
+              );
             }
           }
         },
@@ -360,6 +362,7 @@ function show(id,value,decimals=1){
   const unit=el.querySelector(".unit");
   const n=value===null||value===undefined||value===""?null:Number(value);
   const formatted=n===null||!Number.isFinite(n)?"--":n.toFixed(decimals);
+
   if(unit) el.firstChild.textContent=formatted+" ";
   else el.textContent=formatted;
 }
@@ -392,15 +395,35 @@ async function loadWeather(){
     show("pm25",d.pm25);
     show("pm10",d.pm10);
 
-    const index=Number(d.windDirection);
-    const validDirection=Number.isInteger(index)&&index>=0&&index<=15;
+    // Windrichtung: sowohl Zahlen als auch Textwerte unterstützen
+    const rawDirection=d.windDirection;
+    const numericIndex=Number(rawDirection);
+
+    const isNumericDirection=
+      rawDirection!==null &&
+      rawDirection!==undefined &&
+      rawDirection!=="" &&
+      Number.isInteger(numericIndex) &&
+      numericIndex>=0 &&
+      numericIndex<directions.length;
+
+    const textDirection=
+      typeof rawDirection==="string"
+        ? rawDirection.trim().toUpperCase()
+        : "";
+
+    const directionIndex=isNumericDirection
+      ? numericIndex
+      : directions.indexOf(textDirection);
+
+    const validDirection=directionIndex>=0;
 
     document.getElementById("windDirection").innerText=
-      validDirection?directions[index]:"--";
+      validDirection?directions[directionIndex]:"--";
 
     if(validDirection){
       document.getElementById("windArrow").style.transform=
-        `rotate(${index*22.5}deg)`;
+        `rotate(${directionIndex*22.5}deg)`;
     }
 
     const history=await getJSON(API+"/api/history");
