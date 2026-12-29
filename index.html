@@ -95,6 +95,27 @@ main{max-width:1500px;width:96%;margin:auto;padding:20px}
 .e{right:9px}
 .w{left:9px}
 
+.ne {
+  top:25px;
+  right:25px;
+}
+
+.se {
+  bottom:25px;
+  right:25px;
+}
+
+.sw {
+  bottom:25px;
+  left:25px;
+}
+
+.nw {
+  top:25px;
+  left:25px;
+}
+
+  
 .arrow{
   position:relative;
   z-index:2;
@@ -200,14 +221,17 @@ footer{text-align:center;padding:25px;color:#8da5b7;font-size:13px}
 
   <div class="card wind-card">
     <h3>Windrichtung</h3>
-    <div class="wind">
-      <div class="compass">
-        <span class="direction n">N</span>
-        <span class="direction e">O</span>
-        <span class="direction s">S</span>
-        <span class="direction w">W</span>
-        <span class="arrow" id="windArrow">↑</span>
-      </div>
+    <div class="compass">
+      <span class="direction n">N</span>
+      <span class="direction ne">NO</span>
+      <span class="direction e">O</span>
+      <span class="direction se">SO</span>
+      <span class="direction s">S</span>
+      <span class="direction sw">SW</span>
+      <span class="direction w">W</span>
+      <span class="direction nw">NW</span>
+      <span class="arrow" id="windArrow">↑</span>
+     </div>
     </div>
     <div style="text-align:center" id="windDirection">--</div>
   </div>
